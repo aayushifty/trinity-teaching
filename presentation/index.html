@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trinity Teaching — No USB drives. No viruses. Just teach.</title>
+  <style>
+    :root {
+      --trinity-crimson: #7F1D1D;
+      --trinity-crimson-dark: #581214;
+      --trinity-crimson-light: #991B1B;
+      --trinity-gold: #B45309;
+      --trinity-gold-light: #D97706;
+      --trinity-amber: #F59E0B;
+      --cream-bg: #FBF8F3;
+      --cream-surface: #FFFFFF;
+      --cream-card: #F8F4EC;
+      --cream-border: #E8DACB;
+      --cream-border-subtle: #F0E6DA;
+      --text-dark: #1C1917;
+      --text-body: #44403C;
+      --text-muted: #78716C;
+      --success: #059669;
+      --danger: #DC2626;
+      --radius: 14px;
+      --radius-lg: 20px;
+      --font-display: "Georgia", "Cambria", "Times New Roman", serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: var(--font-ui);
+      background: var(--cream-bg);
+      color: var(--text-dark);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+      perspective: 1400px;
+    }
+
+    /* 3D Background Canvas */
+    #canvas3d {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.85;
+    }
+
+    /* Deck Layout */
+    .deck-container {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    /* Top Navigation Header */
+    header.deck-header {
+      height: 64px;
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--cream-border);
+      background: rgba(251, 248, 243, 0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand img {
+      height: 40px;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.06));
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--trinity-crimson);
+      text-transform: uppercase;
+    }
+
+    .brand-tag {
+      font-size: 0.7rem;
+      color: var(--trinity-gold);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      background: var(--cream-surface);
+      color: var(--text-dark);
+      border: 1px solid var(--cream-border);
+      padding: 6px 13px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .btn:hover {
+      background: var(--cream-card);
+      border-color: var(--trinity-gold);
+      color: var(--trinity-crimson);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 6px rgba(180, 83, 9, 0.08);
+    }
+
+    .btn.active {
+      background: var(--trinity-crimson);
+      color: #fff;
+      border-color: var(--trinity-crimson-dark);
+      box-shadow: 0 3px 8px rgba(127, 29, 29, 0.25);
+    }
+
+    /* 3D Stage Viewport */
+    .viewport {
+      flex: 1;
+      position: relative;
+      overflow: visible;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1600px;
+      transform-style: preserve-3d;
+      padding: 1.25rem 2.5rem;
+    }
+
+    /* 3D Slide Carousel Positioning */
+    .slide {
+      position: absolute;
+      width: calc(100vw - 5rem);
+      max-width: 1400px;
+      height: calc(100vh - 150px);
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--cream-border);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 30px 60px -15px rgba(120, 50, 40, 0.12), 0 10px 25px -5px rgba(0, 0, 0, 0.06);
+      padding: 2.25rem 3.5rem;
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease;
+      will-change: transform, opacity;
+      overflow-y: auto;
+    }
+
+    /* 3D Transforms for Slides */
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate3d(0, 0, 0) rotateY(0deg) scale(1);
+      z-index: 10;
+    }
+
+    .slide.prev {
+      opacity: 0;
+      transform: translate3d(-90%, 0, -450px) rotateY(32deg) scale(0.85);
+      z-index: 5;
+    }
+
+    .slide.next {
+      opacity: 0;
+      transform: translate3d(90%, 0, -450px) rotateY(-32deg) scale(0.85);
+      z-index: 5;
+    }
+
+    /* Typography matching Trinity Proposal */
+    .slide-eyebrow {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--trinity-gold);
+      margin-bottom: 0.4rem;
+      transform: translateZ(20px);
+    }
+
+    .slide-headline {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--trinity-crimson);
+      line-height: 1.15;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.5px;
+      transform: translateZ(30px);
+    }
+
+    .slide-headline em {
+      font-style: italic;
+      color: var(--trinity-gold-light);
+      font-weight: 700;
+    }
+
+    .slide-sub {
+      font-size: 1.1rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 1.5rem;
+      max-width: 900px;
+      transform: translateZ(15px);
+    }
+
+    /* 3D Interactive Card Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+      flex: 1;
+      transform-style: preserve-3d;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      flex: 1;
+      transform-style: preserve-3d;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+      flex: 1;
+      transform-style: preserve-3d;
+    }
+
+    .card {
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      display: flex;
+      flex-direction: column;
+      transform-style: preserve-3d;
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+      position: relative;
+      box-shadow: 0 4px 12px rgba(120, 50, 40, 0.04);
+    }
+
+    .card:hover {
+      transform: translateZ(18px) rotateX(1deg) rotateY(-1deg);
+      box-shadow: 0 16px 28px -6px rgba(120, 50, 40, 0.12), 0 6px 12px rgba(0,0,0,0.03);
+      border-color: var(--trinity-gold);
+    }
+
+    .card.highlight {
+      border-color: var(--trinity-gold);
+      background: #FFFDF9;
+      box-shadow: 0 6px 16px rgba(180, 83, 9, 0.08);
+    }
+
+    .card.crimson-tint {
+      border-color: var(--trinity-crimson);
+      background: #FFF9F9;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--trinity-crimson);
+      margin-bottom: 0.65rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transform: translateZ(25px);
+    }
+
+    .card-title .icon {
+      font-size: 1.2rem;
+      transform: translateZ(30px);
+    }
+
+    /* Clean Bullet Lists */
+    ul.bullets {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      flex: 1;
+      transform: translateZ(15px);
+    }
+
+    ul.bullets li {
+      position: relative;
+      padding-left: 1.4rem;
+      margin-bottom: 0.5rem;
+      font-size: 0.92rem;
+      line-height: 1.42;
+      color: var(--text-body);
+    }
+
+    ul.bullets li::before {
+      content: "•";
+      position: absolute;
+      left: 0.2rem;
+      top: -0.1rem;
+      font-size: 1.2rem;
+      color: var(--trinity-crimson);
+      font-weight: bold;
+    }
+
+    ul.bullets.gold li::before {
+      color: var(--trinity-gold);
+    }
+
+    ul.bullets.cross li::before {
+      content: "✕";
+      font-size: 0.85rem;
+      top: 0.1rem;
+      color: var(--danger);
+      font-weight: bold;
+    }
+
+    ul.bullets.check li::before {
+      content: "✓";
+      font-size: 0.9rem;
+      top: 0.05rem;
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    ul.bullets li strong {
+      color: var(--text-dark);
+      font-weight: 700;
+    }
+
+    /* Stat Banner in 3D */
+    .stat-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--cream-border);
+      transform-style: preserve-3d;
+      transform: translateZ(20px);
+    }
+
+    .stat-card {
+      flex: 1;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      border-radius: var(--radius);
+      padding: 0.9rem 1.15rem;
+      text-align: center;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      transform-style: preserve-3d;
+    }
+
+    .stat-card:hover {
+      transform: translateZ(15px) translateY(-3px);
+      box-shadow: 0 10px 20px rgba(180, 83, 9, 0.1);
+      border-color: var(--trinity-gold);
+    }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--trinity-crimson);
+      line-height: 1;
+      margin-bottom: 0.2rem;
+      transform: translateZ(25px);
+    }
+
+    .stat-num.gold { color: var(--trinity-gold); }
+    .stat-num.green { color: var(--success); }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dark);
+      transform: translateZ(10px);
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Horizontal Step Sequence matching Page 5 of PDF */
+    .step-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.25rem;
+      margin-bottom: 1.25rem;
+      overflow-x: auto;
+      transform: translateZ(15px);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      white-space: nowrap;
+    }
+
+    .step-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--trinity-crimson);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 800;
+      box-shadow: 0 2px 5px rgba(127, 29, 29, 0.3);
+    }
+
+    .step-arrow {
+      color: var(--trinity-gold);
+      font-weight: bold;
+      padding: 0 4px;
+    }
+
+    /* Clean Tables in 3D */
+    .table-box {
+      border: 1px solid var(--cream-border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #fff;
+      transform: translateZ(15px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th {
+      background: var(--cream-card);
+      padding: 10px 14px;
+      font-family: var(--font-display);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--trinity-crimson);
+      border-bottom: 1px solid var(--cream-border);
+      text-align: left;
+    }
+
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--cream-border-subtle);
+      color: var(--text-body);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #FCFAF6; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tag.green { background: #D1FAE5; color: #065F46; }
+    .tag.yellow { background: #FEF3C7; color: #92400E; }
+
+    /* Presenter Notes Drawer */
+    .notes-drawer {
+      position: absolute;
+      bottom: 58px;
+      left: 0;
+      right: 0;
+      height: 220px;
+      background: #1C1917;
+      color: #F5F5F4;
+      border-top: 3px solid var(--trinity-gold);
+      padding: 1.25rem 2.5rem;
+      overflow-y: auto;
+      transform: translateY(100%);
+      transition: transform 0.25s ease;
+      z-index: 90;
+      box-shadow: 0 -10px 30px rgba(0,0,0,0.35);
+    }
+
+    .notes-drawer.open {
+      transform: translateY(0);
+    }
+
+    .notes-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid #332F2C;
+      padding-bottom: 0.4rem;
+    }
+
+    .notes-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--trinity-amber);
+    }
+
+    .notes-body {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #E7E5E4;
+    }
+
+    .notes-body strong { color: #FCD34D; }
+
+    /* Footer */
+    footer.deck-footer {
+      height: 58px;
+      padding: 0 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--cream-border);
+      background: rgba(251, 248, 243, 0.94);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slide-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--trinity-crimson);
+      min-width: 90px;
+      text-align: center;
+    }
+
+    .progress-bar-wrap {
+      flex: 1;
+      max-width: 360px;
+      height: 6px;
+      background: var(--cream-border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0 1.5rem;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--trinity-crimson) 0%, var(--trinity-gold) 100%);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .footer-hints {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Print View */
+    @media print {
+      body { overflow: visible !important; height: auto !important; background: #fff !important; }
+      #canvas3d, .deck-header, .deck-footer, .notes-drawer { display: none !important; }
+      .viewport { padding: 0 !important; }
+      .slide {
+        position: relative !important;
+        top: auto !important; left: auto !important; right: auto !important; bottom: auto !important;
+        opacity: 1 !important;
+        transform: none !important;
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 2rem;
+        box-shadow: none !important;
+        border: 1px solid #ddd !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- 3D Background Canvas -->
+<canvas id="canvas3d"></canvas>
+
+<div class="deck-container">
+  <!-- Top Header -->
+  <header class="deck-header">
+    <div class="brand">
+      <img src="trinity-logo.png" alt="Trinity International College" onerror="this.style.display='none'">
+      <div class="brand-meta">
+        <span class="brand-title">Trinity Teaching</span>
+        <span class="brand-tag">Dillibazar Height · Executive 3D Deck</span>
+      </div>
+    </div>
+    <div class="header-controls">
+      <button class="btn active" id="btn3D" title="Toggle 3D Parallax Tilt [Key: T]">
+        🌐 3D Tilt [T]
+      </button>
+      <button class="btn" id="btnNotes" title="Toggle Presenter Notes [Key: N]">
+        📝 Notes [N]
+      </button>
+      <button class="btn" id="btnFullscreen" title="Toggle Fullscreen [Key: F]">
+        ⛶ Fullscreen [F]
+      </button>
+      <button class="btn" onclick="window.print()" title="Print / Export PDF">
+        🖨️ PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- 3D Slide Viewport (11 short, clean, bulleted slides) -->
+  <main class="viewport" id="viewport">
+
+    <!-- SLIDE 1: Cover / Core Vision (from PDF Page 1) -->
+    <section class="slide active" data-slide="1">
+      <span class="slide-eyebrow">A Separate Base for Every Class</span>
+      <h1 class="slide-headline">No USB drives.<br>No viruses.<br><em>Just teach.</em></h1>
+      <p class="slide-sub">Every class gets its own separate, virus-safe base on the board. Its chapters open in a few taps, with nothing plugged in, nothing carried, and nothing shared.</p>
+
+      <div class="grid-4" style="margin-top: 0.25rem;">
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">⚡</span> Zero USB Drives</div>
+          <ul class="bullets">
+            <li>Chapters stored once, never carried</li>
+            <li>No lost, broken, or forgotten drives</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">🛡️</span> Virus-Safe Boards</div>
+          <ul class="bullets">
+            <li>Files displayed, never executed</li>
+            <li>Zero programs, macros, or scripts run</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">📂</span> Ordered by Chapter</div>
+          <ul class="bullets">
+            <li>Class, shift, group, section & portion</li>
+            <li>Last week's lesson always ready</li>
+          </ul>
+        </div>
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">🔒</span> Sealed Base per Class</div>
+          <ul class="bullets">
+            <li>Every classroom has its own database</li>
+            <li>Nothing shared or leaked between classes</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-num">0</div>
+          <div class="stat-label">USB Drives Plugged In</div>
+          <div class="stat-sub">Zero physical infection vectors</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">0</div>
+          <div class="stat-label">Programs or Macros Run</div>
+          <div class="stat-sub">Read-only content rendering</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num gold">252</div>
+          <div class="stat-label">IOE & IOM Questions</div>
+          <div class="stat-sub">Vetted entrance past questions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">1</div>
+          <div class="stat-label">Separate Base per Class</div>
+          <div class="stat-sub">Strict classroom isolation</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: The USB Risk & 30-Second Solution (PDF Page 3 & 4) -->
+    <section class="slide next" data-slide="2">
+      <span class="slide-eyebrow">The First Minutes of a Period</span>
+      <h2 class="slide-headline">Today, a hunt. <em>Tomorrow, a tap.</em></h2>
+      <p class="slide-sub">Moving from 3–5 minutes of hassle and virus risks to 30 seconds of seamless teaching.</p>
+
+      <div class="grid-2">
+        <div class="card crimson-tint">
+          <div class="card-title"><span class="icon">⚠️</span> Today with USB Drives</div>
+          <ul class="bullets cross">
+            <li><strong>0:00</strong> Teacher walks in, searches for pen drive</li>
+            <li><strong>0:30</strong> Plugs drive into board; waits for detection</li>
+            <li><strong>1:00</strong> Folders hidden or renamed by shortcut virus</li>
+            <li><strong>2:00</strong> Searches for right chapter and version</li>
+            <li><strong>3:00</strong> File corrupted or won't open; tries another copy</li>
+            <li><strong>4:00</strong> Starts at last; drive now carries board's virus</li>
+          </ul>
+          <div style="margin-top: 0.75rem; font-weight: 700; color: var(--danger); font-size: 0.85rem; transform: translateZ(15px);">
+            ➜ 3–5 minutes lost per period × every section = hours lost weekly
+          </div>
+        </div>
+
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">✨</span> With Trinity Teaching</div>
+          <ul class="bullets check">
+            <li><strong>0:00</strong> Tap <em>Start Teaching</em> on smartboard</li>
+            <li><strong>0:05</strong> Tap class, shift, group, and section</li>
+            <li><strong>0:10</strong> Tap subject and portion; teacher auto-mapped</li>
+            <li><strong>0:15</strong> Classroom's chapters appear in order</li>
+            <li><strong>0:20</strong> Open chapter full screen</li>
+            <li><strong>0:25</strong> Teaching. Nothing carried, nothing infected</li>
+          </ul>
+          <div style="margin-top: 0.75rem; font-weight: 700; color: var(--success); font-size: 0.85rem; transform: translateZ(15px);">
+            ➜ About 30 seconds to lesson. Zero hardware touched.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: 8 Taps Flow (PDF Page 5) -->
+    <section class="slide next" data-slide="3">
+      <span class="slide-eyebrow">Pedagogical Flow</span>
+      <h2 class="slide-headline">Eight taps <em>from board to lesson.</em></h2>
+      <p class="slide-sub">Zero logins. Zero passwords. The teacher touches the board and the right chapters appear.</p>
+
+      <div class="step-bar">
+        <div class="step-item"><span class="step-badge">1</span> Class 11/12</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-item"><span class="step-badge">2</span> Morning/Day</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-item"><span class="step-badge">3</span> Physical/Bio</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-item"><span class="step-badge">4</span> Section (MA1)</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-item"><span class="step-badge">5</span> Subject</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-item"><span class="step-badge">6</span> Portion</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-item"><span class="step-badge">7</span> Auto Teacher</div>
+        <div class="step-arrow">➔</div>
+        <div class="step-item"><span class="step-badge">8</span> Chapters</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">1. Add Once</div>
+          <ul class="bullets">
+            <li>PDF, PowerPoint, or text file</li>
+            <li>Uploaded from downloads, email, or Google Drive</li>
+            <li>Saved directly into that classroom's base</li>
+            <li>No pen drive required</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Stored Safely</div>
+          <ul class="bullets">
+            <li>Stored locally on the board in private cache</li>
+            <li>Strictly indexed by chapter number and portion</li>
+            <li>Kept across board restarts</li>
+            <li>Never shared with other sections</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">3. Instant Open</div>
+          <ul class="bullets">
+            <li>Opens full screen in one tap</li>
+            <li>Hardware presentation clicker supported</li>
+            <li>Hikvision board stylus works natively</li>
+            <li>Resets to standby after 3 min idle</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: Presentation Engine (PDF Page 8) -->
+    <section class="slide next" data-slide="4">
+      <span class="slide-eyebrow">Presentation Fidelity</span>
+      <h2 class="slide-headline">The files teachers have. <em>Big, sharp, offline.</em></h2>
+      <p class="slide-sub">No missing fonts, no "file not supported", and no last-minute conversions.</p>
+
+      <div class="grid-3">
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">📊</span> PowerPoint (.pptx)</div>
+          <ul class="bullets">
+            <li><strong>Byte-for-byte original:</strong> Stored exactly as made</li>
+            <li><strong>Full animation fidelity:</strong> Launches directly into PowerPoint slideshow (<code>/S</code>) or board WPS Office</li>
+            <li><strong>Transitions & media:</strong> Every video and audio clip plays natively</li>
+            <li><strong>Quick return:</strong> Pressing <code>Esc</code> returns to Trinity Teaching</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">📄</span> PDF Documents</div>
+          <ul class="bullets">
+            <li><strong>Bundled Mozilla Engine:</strong> 100% offline rendering</li>
+            <li><strong>Hardware touch controls:</strong> Smooth swipe navigation & double-tap zoom (up to 300%)</li>
+            <li><strong>Digital ink pen:</strong> In-app 4-color pen, highlighter, and eraser</li>
+            <li><strong>Slide grid:</strong> Instant overview of all chapter slides</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">📝</span> Text & Formulas (.txt)</div>
+          <ul class="bullets">
+            <li><strong>Automatic pagination:</strong> Split cleanly into readable pages</li>
+            <li><strong>Title extraction:</strong> First line formatted as chapter title</li>
+            <li><strong>Formula reference:</strong> Rapid summary sheets for revision</li>
+            <li><strong>Searchable:</strong> 100% indexed for Ask AI queries</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Classroom Isolation (PDF Page 7) -->
+    <section class="slide next" data-slide="5">
+      <span class="slide-eyebrow">Data Privacy & Silos</span>
+      <h2 class="slide-headline">Not one shared folder. <em>A base for every class.</em></h2>
+      <p class="slide-sub">Section MA1's chapters, notes, and tests exist only in MA1. Nothing is shared, leaked, or mixed up.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="icon">🔒</span> Per-Room Database Isolation</div>
+          <ul class="bullets">
+            <li><strong>Separate Database per Section:</strong> e.g., <code>trinity-room-MA1</code>, <code>trinity-room-DB2</code></li>
+            <li><strong>Strict Scoping:</strong> Opening MA1 only accesses MA1's local database</li>
+            <li><strong>Zero Cross-Queries:</strong> A student or teacher in MB1 cannot search or view MA1 files</li>
+            <li><strong>Portion Scoping:</strong> Teachers only see their assigned portion (Mechanics vs Heat)</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="icon">🛡️</span> Institutional Privacy Shield</div>
+          <ul class="bullets check">
+            <li><strong>Zero Student PII:</strong> No student names, roll numbers, or marks stored</li>
+            <li><strong>No Teacher Passwords:</strong> Automatic schedule mapping prevents shoulder-surfing</li>
+            <li><strong>Local Private Storage:</strong> Inaccessible to unauthorized Android apps</li>
+            <li><strong>Offline Durability:</strong> Presentations persist safely across device reboots</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-num">2</div>
+          <div class="stat-label">Classes (11 & 12)</div>
+          <div class="stat-sub">Strict grade separation</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">2</div>
+          <div class="stat-label">Shifts (Morning & Day)</div>
+          <div class="stat-sub">Independent schedules</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">2</div>
+          <div class="stat-label">Streams (Physical & Bio)</div>
+          <div class="stat-sub">IOE & IOM tailored</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num gold">0</div>
+          <div class="stat-label">Teacher Data Saved</div>
+          <div class="stat-sub">Zero credential liabilities</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: Virus-Safe Architecture (PDF Page 6) -->
+    <section class="slide next" data-slide="6">
+      <span class="slide-eyebrow">Security Engineering</span>
+      <h2 class="slide-headline">Goodbye, pen drives. <em>Goodbye, viruses.</em></h2>
+      <p class="slide-sub">Viruses reach smartboards through USB drives and spread through executing programs. Trinity Teaching eliminates both.</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title"><span class="icon">🚫</span> No Drives in Board</div>
+          <ul class="bullets">
+            <li>Chapters stored once in app</li>
+            <li>Teachers stop plugging in drives</li>
+            <li>Closes main route viruses use</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">👁️</span> Files Shown, Never Run</div>
+          <ul class="bullets">
+            <li>Only PDF, PPTX, and TXT accepted</li>
+            <li>Rendered in secure viewer</li>
+            <li>Programs & macros cannot execute</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">🛡️</span> Hardened Sandboxes</div>
+          <ul class="bullets">
+            <li><code>nodeIntegration: false</code> (Electron)</li>
+            <li><code>contextIsolation: true</code></li>
+            <li>Navigation locked strictly to local files</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📁</span> Private FileProvider</div>
+          <ul class="bullets">
+            <li>Android <code>exported=false</code></li>
+            <li>Path traversal blocked via regex</li>
+            <li>Temporary read-only URI grants</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">📶</span> 100% Offline Resilience</div>
+          <ul class="bullets">
+            <li>All core assets bundled on board</li>
+            <li>Teaching never waits for Wi-Fi</li>
+            <li>Zero cloud latency in lecture</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="icon">🔑</span> Safe Cloud Tokens</div>
+          <ul class="bullets">
+            <li>API keys stay in Cloudflare secrets</li>
+            <li>Zero API keys on classroom boards</li>
+            <li>Constant-time XOR auth checks</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: AI Entrance Engine (PDF Page 10 & 11) -->
+    <section class="slide next" data-slide="7">
+      <span class="slide-eyebrow">Academic Intelligence</span>
+      <h2 class="slide-headline">A bonus in every lesson: <em>IOE & IOM practice.</em></h2>
+      <p class="slide-sub">252 real entrance questions fed and checked. The AI assists, but teaching never depends on it.</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">💬</span> Ask AI (In-Viewer Tutor)</div>
+          <ul class="bullets">
+            <li><strong>Exact slide citations:</strong> Answers definitions and formulas citing slide numbers</li>
+            <li><strong>Offline slide jump:</strong> "Take me to Lenz's Law" jumps to the slide without internet</li>
+            <li><strong>Camera & image OCR:</strong> Takes photo of book problem or board diagram and solves step-by-step</li>
+            <li><strong>Academic boundary:</strong> Non-slide questions flagged as "General Answer"; non-study queries rejected</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">🎯</span> AI Quiz (Entrance Practice)</div>
+          <ul class="bullets">
+            <li><strong>252 real questions:</strong> Pulled from verified IOE (Pulchowk) and IOM past papers</li>
+            <li><strong>Grade-correct:</strong> Grade 11 gets Grade 11 questions; Grade 12 gets cumulative sets</li>
+            <li><strong>50% critical-thinking:</strong> Assertion & Reason, Statement Analysis, and Cause & Effect</li>
+            <li><strong>Balanced options:</strong> Correct answers distributed evenly across A, B, C, D</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-card">
+          <div class="stat-num">252</div>
+          <div class="stat-label">Fed Questions</div>
+          <div class="stat-sub">100 IOE + 152 IOM</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num green">251/252</div>
+          <div class="stat-label">Verified & Ready</div>
+          <div class="stat-sub">Passed independent check</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">5–50</div>
+          <div class="stat-label">Quiz Questions</div>
+          <div class="stat-sub">Teacher's choice</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num gold">2×</div>
+          <div class="stat-label">Double-Checked</div>
+          <div class="stat-sub">Every AI answer verified</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: Truth Engine & Verification (PDF Page 10) -->
+    <section class="slide next" data-slide="8">
+      <span class="slide-eyebrow">Academic Quality Control</span>
+      <h2 class="slide-headline">Every AI answer <em>checked twice.</em></h2>
+      <p class="slide-sub">Eliminating hallucinations and calculation slips before questions reach the 86" smartboard.</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">1. Independent Re-Solve</div>
+          <ul class="bullets">
+            <li>Every generated question is stripped of its key</li>
+            <li>Re-solved by an independent verification prompt</li>
+            <li>If answers disagree or question is ambiguous, it is dropped</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <div class="card-title">2. Arithmetic Engine</div>
+          <ul class="bullets">
+            <li>Custom algebraic calculator in <code>arith.js</code></li>
+            <li>Parses every calculation step (e.g., $12 \times 9.8 = 117.6$)</li>
+            <li>Recomputed deterministically; calculation slips are purged</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-title">3. Scheduled Cron Audit</div>
+          <ul class="bullets">
+            <li>Background audit runs every 5 minutes (15 questions/batch)</li>
+            <li>Matches confirmed keys (<code>verified = 1</code>)</li>
+            <li>Discrepancies flagged (<code>verified = -2</code>) and held from class</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.25rem; background: #FFFDF9; border-color: var(--trinity-gold); transform: translateZ(15px);">
+        <div style="font-weight: 700; color: var(--trinity-crimson); font-size: 0.95rem;">
+          🛡️ The Classroom Guarantee:
+        </div>
+        <div style="font-size: 0.88rem; color: var(--text-body); margin-top: 0.25rem;">
+          Teaching never depends on AI. If the internet or AI is offline, every slide and chapter still opens instantly and fully offline.
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: One-Tap In-App Updates (PDF Page 9) -->
+    <section class="slide next" data-slide="9">
+      <span class="slide-eyebrow">Zero IT Maintenance</span>
+      <h2 class="slide-headline">Install once. <em>Update with one tap.</em></h2>
+      <p class="slide-sub">No copying versions on USB drives. Every board keeps itself current with cryptographic safety.</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">🔄</span> Web Bundle Hot-Updates</div>
+          <ul class="bullets">
+            <li><strong>Checks every 6 hours:</strong> Background poll on app start</li>
+            <li><strong>SHA-256 byte-for-byte check:</strong> Validates hash before saving</li>
+            <li><strong>Presentations untouched:</strong> Classroom IndexedDB files preserved</li>
+            <li><strong>20-second rollback circuit breaker:</strong> If an update crashes, the board auto-reverts to factory build</li>
+          </ul>
+        </div>
+
+        <div class="card highlight">
+          <div class="card-title"><span class="icon">⚙️</span> Native Shell Updates</div>
+          <ul class="bullets">
+            <li><strong>One-tap home banner:</strong> Displays "Update App to v1.7.0"</li>
+            <li><strong>Windows:</strong> Silent NSIS background update (<code>/S --force-run</code>)</li>
+            <li><strong>Android:</strong> Hands downloaded APK to Android package manager</li>
+            <li><strong>Domain allowlist:</strong> Only official college release URLs accepted</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="table-box" style="margin-top: 1.25rem;">
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Today with Pen Drives</th>
+              <th>With Trinity Teaching</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Get chapter to board</strong></td>
+              <td>Carry drive every period</td>
+              <td><strong>Added once; stays in classroom</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Keep boards clean</strong></td>
+              <td>Scan & reformat infected boards</td>
+              <td><strong>No drives plugged in at all</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Find last week's notes</strong></td>
+              <td>Search messy folders on drive</td>
+              <td><strong>Sorted by chapter number</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Roll out new version</strong></td>
+              <td>Walk to 32 rooms with USB</td>
+              <td><strong>One tap; automatic rollback</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: Risks Handled & Threat Matrix (PDF Page 13) -->
+    <section class="slide next" data-slide="10">
+      <span class="slide-eyebrow">Security & Resilience</span>
+      <h2 class="slide-headline">Ready for <em>what could go wrong.</em></h2>
+      <p class="slide-sub">Transparent threat analysis and operational safeguards built directly into the system.</p>
+
+      <div class="table-box">
+        <table>
+          <thead>
+            <tr>
+              <th>Potential Risk</th>
+              <th>Severity</th>
+              <th>How It Is Handled by Trinity Teaching</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Campus Internet Goes Down</strong></td>
+              <td><span class="tag green">Zero Impact</span></td>
+              <td>All chapters, presentations, ink tools, and local slide search work 100% offline.</td>
+            </tr>
+            <tr>
+              <td><strong>An Update Fails to Start</strong></td>
+              <td><span class="tag green">Auto-Resolved</span></td>
+              <td>The 20-second watchdog reverts to previous version and skips that update.</td>
+            </tr>
+            <tr>
+              <td><strong>Smartboard Reset or Replaced</strong></td>
+              <td><span class="tag green">Safe</span></td>
+              <td>Reinstall APK once; teachers keep master files on their personal laptops.</td>
+            </tr>
+            <tr>
+              <td><strong>Shared Board Access Code</strong></td>
+              <td><span class="tag yellow">Medium</span></td>
+              <td>Mitigated by request governor; zero student PII is exposed. (Roadmap: Subnet lock).</td>
+            </tr>
+            <tr>
+              <td><strong>Windows Shows "Unknown Publisher"</strong></td>
+              <td><span class="tag yellow">Low</span></td>
+              <td>SHA-256 verified by GitHub. (Roadmap: Procure college Code-Signing Certificate).</td>
+            </tr>
+            <tr>
+              <td><strong>Student Touches 3-Sec Diagnostic Menu</strong></td>
+              <td><span class="tag yellow">Medium</span></td>
+              <td>Gesture-hidden; masked inputs. (Roadmap: Add 4-digit IT Administrative PIN).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-3" style="margin-top: 1rem;">
+        <div class="card">
+          <div class="card-title">Virus-Free Boards</div>
+          <ul class="bullets check">
+            <li>No drives plugged in</li>
+            <li>Nothing executable runs</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Classroom Privacy</div>
+          <ul class="bullets check">
+            <li>Room database silos</li>
+            <li>Zero student data saved</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Failsafe Updates</div>
+          <ul class="bullets check">
+            <li>SHA-256 verified</li>
+            <li>Self-healing rollback</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: Call to Action / Four Yeses (PDF Page 15) -->
+    <section class="slide next" data-slide="11">
+      <span class="slide-eyebrow">Implementation & Approval</span>
+      <h2 class="slide-headline">Four yeses to <em>USB-free classrooms.</em></h2>
+      <p class="slide-sub">A proven, risk-free implementation starting with a short pilot on our own boards.</p>
+
+      <div class="grid-2">
+        <div class="card highlight">
+          <div class="card-title">The Four Approval Steps</div>
+          <ul class="bullets">
+            <li><strong>1. Approve a two-week pilot:</strong> In four +2 Science sections nominated by Coordinator</li>
+            <li><strong>2. Share the teaching schedule:</strong> Teacher, portion, and section timetable</li>
+            <li><strong>3. Permit IT installation:</strong> Install APK on pilot boards, then across +2 Science</li>
+            <li><strong>4. Post-pilot review:</strong> Measure USB reduction, virus incidents, and teacher adoption</li>
+          </ul>
+        </div>
+
+        <div class="card crimson-tint">
+          <div class="card-title">Why It Works for Trinity</div>
+          <ul class="bullets check">
+            <li><strong>Built by Trinity students:</strong> Designed specifically for our classrooms and boards</li>
+            <li><strong>Proven on our hardware:</strong> Tested live on a Hikvision board and school PC</li>
+            <li><strong>Immediate support:</strong> On-campus maintenance and feature updates all year</li>
+            <li><strong>Zero disruption:</strong> Standard presentation habits stay unchanged</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 1.25rem; text-align: center; padding: 1.25rem; background: #FFFDF9; border-color: var(--trinity-gold); transform: translateZ(20px);">
+        <div style="font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--trinity-crimson);">
+          "No USB drives. No viruses. <em>Just teach.</em>"
+        </div>
+        <div style="font-size: 0.82rem; color: var(--trinity-gold); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 0.35rem;">
+          Trinity International SS & College · Dillibazar Height, Kathmandu
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Presenter Script Drawer (Key: N) -->
+  <aside class="notes-drawer" id="notesDrawer">
+    <div class="notes-header">
+      <div class="notes-title">🎙️ Speaking Script (Joint Session: CEO, Principal, Vice Principal & IT Head)</div>
+      <button class="btn" style="padding: 2px 8px; font-size: 0.75rem;" onclick="toggleNotes()">Close [N]</button>
+    </div>
+    <div class="notes-body" id="notesContent">
+    </div>
+  </aside>
+
+  <!-- Footer Navigation -->
+  <footer class="deck-footer">
+    <div class="footer-left">
+      <button class="btn" onclick="prevSlide()" title="Previous Slide [←]">◀ Prev</button>
+      <button class="btn" onclick="nextSlide()" title="Next Slide [→]">Next ▶</button>
+      <span class="slide-counter" id="slideCounter">Slide 1 / 11</span>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+
+    <div class="footer-hints">
+      Keys: [← / →] 3D Flip &nbsp;|&nbsp; [T] Toggle 3D Tilt &nbsp;|&nbsp; [N] Notes &nbsp;|&nbsp; [F] Fullscreen
+    </div>
+  </footer>
+</div>
+
+<script>
+  // -------------------------------------------------------------
+  // 1. Interactive 3D Background Canvas (Floating Wireframe Geometry)
+  // -------------------------------------------------------------
+  const canvas = document.getElementById('canvas3d');
+  const ctx = canvas.getContext('2d');
+  let width, height;
+  let mouseX = 0, mouseY = 0;
+  let targetRotX = 0, targetRotY = 0;
+  let rotX = 0, rotY = 0;
+
+  function resize() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // 3D Nodes for floating geometrical ambient wave
+  const points = [];
+  const COLS = 18, ROWS = 10;
+  for (let i = 0; i < COLS; i++) {
+    for (let j = 0; j < ROWS; j++) {
+      points.push({
+        x: (i - COLS / 2) * 90,
+        y: (j - ROWS / 2) * 90,
+        z: Math.sin(i * 0.4 + j * 0.4) * 80,
+        baseZ: Math.sin(i * 0.4 + j * 0.4) * 80,
+        phase: (i + j) * 0.3
+      });
+    }
+  }
+
+  let time = 0;
+  function animate3D() {
+    ctx.clearRect(0, 0, width, height);
+    time += 0.02;
+
+    rotX += (targetRotX - rotX) * 0.05;
+    rotY += (targetRotY - rotY) * 0.05;
+
+    const cx = width / 2;
+    const cy = height / 2;
+    const fov = 700;
+
+    const projected = [];
+    for (let p of points) {
+      // Dynamic wave
+      const zOffset = Math.sin(time + p.phase) * 35;
+      const curZ = p.baseZ + zOffset;
+
+      // 3D Rotation
+      let x1 = p.x * Math.cos(rotY) + curZ * Math.sin(rotY);
+      let z1 = -p.x * Math.sin(rotY) + curZ * Math.cos(rotY);
+
+      let y1 = p.y * Math.cos(rotX) - z1 * Math.sin(rotX);
+      let z2 = p.y * Math.sin(rotX) + z1 * Math.cos(rotX) + 650;
+
+      const scale = fov / z2;
+      const px = cx + x1 * scale;
+      const py = cy + y1 * scale;
+
+      projected.push({ x: px, y: py, scale, z: z2 });
+    }
+
+    // Draw connecting wireframe lines with Trinity colors
+    ctx.lineWidth = 1;
+    for (let i = 0; i < COLS; i++) {
+      for (let j = 0; j < ROWS; j++) {
+        const idx = i * ROWS + j;
+        const p1 = projected[idx];
+
+        // Horizontal line
+        if (i < COLS - 1) {
+          const p2 = projected[(i + 1) * ROWS + j];
+          const alpha = Math.max(0.02, Math.min(0.18, (1 - (p1.z - 400) / 600)));
+          ctx.strokeStyle = `rgba(180, 83, 9, ${alpha})`;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        }
+
+        // Vertical line
+        if (j < ROWS - 1) {
+          const p3 = projected[i * ROWS + (j + 1)];
+          const alpha = Math.max(0.02, Math.min(0.15, (1 - (p1.z - 400) / 600)));
+          ctx.strokeStyle = `rgba(127, 29, 29, ${alpha})`;
+          ctx.beginPath();
+          ctx.moveTo(p1.x, p1.y);
+          ctx.lineTo(p3.x, p3.y);
+          ctx.stroke();
+        }
+
+        // Ambient dots
+        if (p1.scale > 0.8) {
+          ctx.fillStyle = `rgba(217, 119, 6, 0.25)`;
+          ctx.beginPath();
+          ctx.arc(p1.x, p1.y, Math.max(1, p1.scale * 1.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    requestAnimationFrame(animate3D);
+  }
+  requestAnimationFrame(animate3D);
+
+  // -------------------------------------------------------------
+  // 2. 3D Slide Carousel Navigation & Parallax Tilt
+  // -------------------------------------------------------------
+  let currentSlide = 1;
+  const totalSlides = 11;
+  const slides = document.querySelectorAll('.slide');
+  const counter = document.getElementById('slideCounter');
+  const progressFill = document.getElementById('progressFill');
+  const notesDrawer = document.getElementById('notesDrawer');
+  const notesContent = document.getElementById('notesContent');
+  const btnNotes = document.getElementById('btnNotes');
+  const btn3D = document.getElementById('btn3D');
+  let is3DTiltEnabled = true;
+
+  function updateSlide(newIdx) {
+    if (newIdx < 1 || newIdx > totalSlides) return;
+    
+    slides.forEach((s) => {
+      const idx = parseInt(s.getAttribute('data-slide'), 10);
+      s.classList.remove('active', 'prev', 'next');
+      if (idx === newIdx) {
+        s.classList.add('active');
+      } else if (idx < newIdx) {
+        s.classList.add('prev');
+      } else {
+        s.classList.add('next');
+      }
+      // Reset tilt on slide transition
+      s.style.transform = '';
+    });
+
+    currentSlide = newIdx;
+    counter.textContent = `Slide ${currentSlide} / ${totalSlides}`;
+    progressFill.style.width = `${((currentSlide - 1) / (totalSlides - 1)) * 100}%`;
+    notesContent.innerHTML = speakerNotes[currentSlide] || 'No notes for this slide.';
+
+    // Animate 3D canvas on slide change
+    rotY += 0.3;
+  }
+
+  function nextSlide() {
+    if (currentSlide < totalSlides) updateSlide(currentSlide + 1);
+  }
+
+  function prevSlide() {
+    if (currentSlide > 1) updateSlide(currentSlide - 1);
+  }
+
+  function toggleNotes() {
+    notesDrawer.classList.toggle('open');
+    btnNotes.classList.toggle('active');
+  }
+
+  function toggle3DTilt() {
+    is3DTiltEnabled = !is3DTiltEnabled;
+    btn3D.classList.toggle('active', is3DTiltEnabled);
+    if (!is3DTiltEnabled) {
+      const active = document.querySelector('.slide.active');
+      if (active) active.style.transform = 'translate3d(0, 0, 0) rotateY(0deg) rotateX(0deg)';
+      targetRotX = 0;
+      targetRotY = 0;
+    }
+  }
+
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      if (document.exitFullscreen) document.exitFullscreen();
+    }
+  }
+
+  // Mouse Parallax & Dynamic 3D Card Tilt
+  window.addEventListener('mousemove', (e) => {
+    const normX = (e.clientX / window.innerWidth) * 2 - 1;
+    const normY = (e.clientY / window.innerHeight) * 2 - 1;
+
+    // Background 3D camera
+    targetRotY = normX * 0.4;
+    targetRotX = -normY * 0.3;
+
+    // Active Slide 3D Tilt
+    if (is3DTiltEnabled) {
+      const activeSlide = document.querySelector('.slide.active');
+      if (activeSlide) {
+        const tiltX = -normY * 6; // max 6 deg
+        const tiltY = normX * 8;  // max 8 deg
+        activeSlide.style.transform = `translate3d(${normX * 10}px, ${normY * 8}px, 0) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+      }
+    }
+  });
+
+  // Hotkeys
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      nextSlide();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      prevSlide();
+    } else if (e.key.toLowerCase() === 't') {
+      toggle3DTilt();
+    } else if (e.key.toLowerCase() === 'n') {
+      toggleNotes();
+    } else if (e.key.toLowerCase() === 'f') {
+      toggleFullscreen();
+    }
+  });
+
+  document.getElementById('btnNotes').addEventListener('click', toggleNotes);
+  document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+  document.getElementById('btn3D').addEventListener('click', toggle3DTilt);
+
+  // Presenter script
+  const speakerNotes = {
+    1: `<strong>Slide 1 Script:</strong><br>
+"Good morning Mr. CEO, Respected Principal, Vice Principal, and IT Head. Today we present <strong>Trinity Teaching</strong>. Our vision is simple: <em>No USB drives. No viruses. Just teach.</em> Every class gets its own separate base on the board. Zero pen drives plugged in, zero executable macros or scripts, 252 real IOE and IOM entrance questions, and 100% offline reliability."`,
+
+    2: `<strong>Slide 2 Script:</strong><br>
+"Right now, every period starts with a hunt. Teachers look for pen drives, shortcut viruses hide files, and 3 to 5 minutes are lost every single period. With Trinity Teaching, the teacher taps the board, selects their class, and starts teaching in 30 seconds. Nothing is plugged in, and no virus travels from board to board."`,
+
+    3: `<strong>Slide 3 Script:</strong><br>
+"The flow takes exactly eight taps: Class, Shift, Group, Section, Subject, Portion, and the teacher is automatically mapped. Teachers don't type passwords where students can see them. They add chapters once from Google Drive or Downloads, and they stay stored in that classroom's base forever."`,
+
+    4: `<strong>Slide 4 Script:</strong><br>
+"Teachers don't need to learn a new file format. PowerPoint files open directly in native PowerPoint with full animations and transitions. PDFs open in our high-speed touch viewer with double-tap zoom and digital inking. Text sheets open as clean readable pages."`,
+
+    5: `<strong>Slide 5 Script:</strong><br>
+"For privacy and security: We do not use one shared folder. Every section has its own isolated database—like <code>trinity-room-MA1</code>. Section MA1's chapters cannot be opened or seen in DB2. And we collect <strong>zero student data</strong>—no names, no marks, no attendance."`,
+
+    6: `<strong>Slide 6 Script:</strong><br>
+"Viruses spread when programs execute. Trinity Teaching only displays chapters; it never executes programs, scripts, or macros. On Windows, the app is sandboxed with navigation locked to local files. On Android, our FileProvider is private with strict filename sanitization. It works 100% offline."`,
+
+    7: `<strong>Slide 7 Script:</strong><br>
+"As a bonus for our students, we built in <strong>Ask AI</strong> and <strong>AI Quiz</strong>. It is strictly grounded in our teachers' slides and the official IOE Pulchowk and IOM Medical syllabi. It can answer student queries citing exact slide numbers, solve textbook diagrams via camera OCR, and generate 5 to 50 entrance questions."`,
+
+    8: `<strong>Slide 8 Script:</strong><br>
+"To guarantee academic accuracy, every AI question is solved twice. First, an independent AI verification prompt checks the question. Second, our custom <code>arith.js</code> engine actually recalculates every mathematical step. If the arithmetic doesn't match, the question is discarded. Teaching never depends on AI."`,
+
+    9: `<strong>Slide 9 Script:</strong><br>
+"For IT maintenance: You install the app once. Updates download in the background with cryptographic SHA-256 verification. If an update ever fails to start, our 20-second watchdog circuit breaker rolls back automatically to the factory version. IT never has to walk to 32 rooms with USB drives."`,
+
+    10: `<strong>Slide 10 Script:</strong><br>
+"We are prepared for what could go wrong: If internet drops, slides and offline search keep running. If an update fails, it auto-rolls back. If a board is replaced, reinstalling the app brings the files back. We have a clear roadmap to lock down campus IP ranges and add an IT PIN to the diagnostic menu."`,
+
+    11: `<strong>Slide 11 Script:</strong><br>
+"Our request today is simple: Four yeses. Approve a two-week pilot in four sections, share the timetable, permit IT to install the app on pilot boards, and review the results together. It is built by Trinity students, proven on our own hardware, and ready to make our classrooms USB-free. Thank you."`
+  };
+
+  updateSlide(1);
+</script>
+
+</body>
+</html>

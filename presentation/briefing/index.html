@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trinity Teaching — Leadership &amp; Security Briefing</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:wght@500;600;700&family=Public+Sans:wght@400;600;700&display=swap">
+<style>
+:root {
+  --ink: #1F1B2D;
+  --paper: #FAF6EE;
+  --sand: #F0E8D8;
+  --card: #FFFDF8;
+  --crimson: #A3262F;
+  --gold: #E9A42B;
+  --body: #4A4558;
+  --muted: #6B6578;
+  --ondark: #DCD4C4;
+  --line: #D6CCB8;
+}
+body { font-family: 'Public Sans', Arial, sans-serif; color: var(--ink); }
+section {
+  box-sizing: border-box;
+  padding: 128px 128px 160px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  counter-increment: page;
+}
+section.sand { background: var(--sand); }
+section.dark { background: var(--ink); color: var(--paper); }
+section.crimson { background: var(--crimson); color: var(--paper); }
+
+h1, h2, h3 { font-family: 'EB Garamond', Georgia, serif; font-weight: 600; margin: 0; }
+h1 { font-size: 120px; line-height: 1.0; color: var(--ink); }
+h2 { font-size: 72px; line-height: 1.08; color: var(--ink); }
+h3 { font-size: 44px; line-height: 1.15; color: var(--ink); }
+p { margin: 0; font-size: 32px; line-height: 1.4; color: var(--body); }
+.dark h2, .dark h3, .crimson h2, .crimson h1 { color: var(--paper); }
+.dark p { color: var(--ondark); }
+.crimson p { color: #F6E7DA; }
+
+.eyebrow { font-size: 24px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: var(--crimson); margin-bottom: 24px; }
+.dark .eyebrow { color: var(--gold); }
+.crimson .eyebrow { color: #F8D9A0; }
+.lede { font-size: 32px; color: var(--body); margin-top: 24px; max-width: 1300px; }
+.dark .lede { color: var(--ondark); }
+
+/* Footer band */
+.footer { position: absolute; left: 128px; top: 952px; width: 1664px; display: flex; justify-content: space-between; }
+.footer p { font-size: 24px; color: var(--muted); }
+.dark .footer p { color: #A79FB0; }
+.crimson .footer p { color: #F3D4C4; }
+.pg::after { content: counter(page); }
+
+/* Cover */
+.cover { padding: 128px; flex-direction: row; align-items: center; gap: 120px; }
+.cover-logo { width: 380px; height: 500px; object-fit: contain; }
+.cover-text { display: flex; flex-direction: column; flex: 1; }
+.cover-text h1 { font-size: 120px; }
+.cover-sub { font-size: 44px; font-family: 'EB Garamond', Georgia, serif; color: var(--crimson); margin-top: 24px; }
+.cover-meta { margin-top: 64px; padding-top: 32px; border-top: 4px solid var(--gold); }
+.cover-meta p { font-size: 24px; color: var(--muted); }
+
+/* Generic card row */
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; margin-top: 64px; }
+.card { background: var(--card); border-top: 8px solid var(--crimson); padding: 40px; box-sizing: border-box; }
+.card.gold { border-top-color: var(--gold); }
+.card.ink { border-top-color: var(--ink); }
+.card .who { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--crimson); margin-bottom: 16px; }
+.card h3 { margin-bottom: 16px; }
+.card .txt { font-size: 24px; line-height: 1.45; }
+.dark .card { background: #2B2640; }
+.dark .card h3 { color: var(--paper); }
+.dark .card .txt { color: var(--ondark); }
+.dark .card .who { color: var(--gold); }
+
+/* Statement slides */
+.statement { justify-content: center; }
+.statement h2 { font-size: 120px; line-height: 1.02; max-width: 1500px; }
+.statement .lede { font-size: 44px; font-family: 'EB Garamond', Georgia, serif; margin-top: 48px; }
+
+/* Flow strip */
+.flow { display: flex; align-items: center; gap: 16px; margin-top: 56px; }
+.step { background: var(--ink); padding: 18px 26px; border-radius: 12px; }
+.step p { font-size: 24px; font-weight: 600; color: var(--paper); white-space: nowrap; }
+.step.end { background: var(--crimson); }
+.flow x-icon { width: 28px; height: 28px; color: var(--crimson); }
+
+/* Before / after table */
+.ba { margin-top: 48px; font-size: 28px; color: var(--body); }
+.ba th { color: var(--ink); }
+.ba td { padding: 18px 20px; }
+
+/* Big numbers */
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 72px; margin-top: 56px; }
+.stat { border-left: 8px solid var(--gold); padding-left: 32px; }
+.stat .num { font-family: 'EB Garamond', Georgia, serif; font-size: 72px; font-weight: 700; line-height: 1.05; color: var(--ink); }
+.stat .txt { font-size: 24px; line-height: 1.45; color: var(--body); margin-top: 8px; }
+
+/* Security layer slides */
+.split { display: grid; grid-template-columns: 540px 1fr; gap: 80px; margin-top: 48px; }
+.lead-col { display: flex; flex-direction: column; }
+.lead-col .big { font-family: 'EB Garamond', Georgia, serif; font-size: 44px; line-height: 1.25; color: var(--ink); }
+.lead-col .why { font-size: 24px; line-height: 1.5; color: var(--body); margin-top: 32px; padding-top: 24px; border-top: 4px solid var(--gold); }
+.controls { display: flex; flex-direction: column; }
+.ctl { border-top: 2px solid var(--line); padding: 20px 0 22px; }
+.ctl h3 { font-family: 'Public Sans', Arial, sans-serif; font-size: 28px; font-weight: 700; line-height: 1.3; }
+.ctl .txt { font-size: 24px; line-height: 1.45; margin-top: 6px; }
+.ctl .src { font-family: 'Courier New', monospace; font-size: 24px; color: var(--crimson); margin-top: 6px; }
+
+/* Architecture diagram */
+.arch { position: relative; width: 1664px; height: 560px; margin-top: 40px; }
+.node { position: absolute; width: 440px; height: 140px; box-sizing: border-box; padding: 22px 28px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; justify-content: center; }
+.node h3 { font-family: 'Public Sans', Arial, sans-serif; font-size: 28px; font-weight: 700; line-height: 1.25; }
+.node .txt { font-size: 24px; line-height: 1.35; margin-top: 4px; }
+.node.board { background: var(--ink); border-color: var(--ink); }
+.node.board h3 { color: var(--paper); }
+.node.board .txt { color: var(--ondark); }
+.node.cloud { border-color: var(--crimson); }
+.arch x-connector { color: var(--crimson); border-width: 3px; }
+.arch .note { position: absolute; left: 612px; top: 0; width: 1052px; font-size: 24px; line-height: 1.5; color: var(--body); border-left: 6px solid var(--gold); padding-left: 28px; box-sizing: border-box; }
+
+/* Gaps table */
+.gaps { margin-top: 40px; font-size: 24px; color: var(--body); }
+.gaps th { color: var(--ink); }
+.gaps td { padding: 12px 16px; }
+.gaps .med { color: #8A4B00; }
+.gaps .low { color: #2F5D50; }
+
+/* Roadmap */
+.phases { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; margin-top: 56px; }
+.phase { background: var(--card); padding: 40px; box-sizing: border-box; border-top: 8px solid var(--crimson); }
+.phase.p2 { border-top-color: var(--gold); }
+.phase.p3 { border-top-color: var(--ink); }
+.phase .when { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--crimson); margin-bottom: 20px; }
+.phase ul { margin: 0; padding-left: 32px; font-size: 24px; line-height: 1.45; color: var(--body); }
+.phase li { margin-bottom: 14px; }
+
+/* Decisions */
+.asks { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 64px; margin-top: 56px; }
+.ask { display: flex; gap: 28px; align-items: flex-start; }
+.ask .n { font-family: 'EB Garamond', Georgia, serif; font-size: 72px; font-weight: 700; line-height: 0.9; color: var(--gold); min-width: 56px; }
+.ask .who { font-size: 24px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); }
+.ask .txt { font-size: 28px; line-height: 1.4; color: var(--paper); margin-top: 8px; }
+
+/* Arrival motion */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.rise { animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; counter-reset: page; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; }
+#stage > section:not(.on) { visibility: hidden; }
+#stage > section:not(.on) * { animation: none !important; }
+.xc { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.ba, .gaps { border-collapse: collapse; width: 100%; }
+.ba th, .ba td { text-align: left; border-bottom: 1px solid var(--line); }
+.ba th { font-weight: 700; font-size: 24px; padding: 14px 20px; }
+#ui { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 8px; opacity: 0; transition: opacity .3s; font: 14px system-ui, sans-serif; }
+body:hover #ui, #ui:focus-within { opacity: 1; }
+#ui button { background: rgba(0,0,0,.6); color: #fff; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 8px 12px; cursor: pointer; font: inherit; }
+#hint { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: rgba(0,0,0,.7); color: #fff; padding: 10px 16px; border-radius: 10px; font: 15px system-ui, sans-serif; transition: opacity .6s; pointer-events: none; }
+</style>
+</head><body>
+<div id="stage">
+<section id="cover" class="cover">
+<img class="cover-logo" src="logo.png" alt="Trinity International College logo">
+<div class="cover-text">
+<p class="eyebrow">Leadership &amp; Security Briefing</p>
+<h1>Trinity Teaching</h1>
+<p class="cover-sub">Every classroom board, ready to teach — and locked down.</p>
+<div class="cover-meta">
+<p>App version 1.7.0 · Presented by Aayush Bhatta</p>
+</div>
+</div>
+
+</section>
+<section id="agenda">
+<p class="eyebrow">Today</p>
+<h2>Two questions</h2>
+<div class="cards" style="grid-template-columns:1fr 1fr">
+<div class="card gold rise" style="--i:0"><h3>Does it help teaching?</h3><p class="txt">What changes in a lesson, for teachers and for students preparing for IOE and IOM.</p></div>
+<div class="card ink rise" style="--i:1"><h3>Is it safe?</h3><p class="txt">Five security layers, each checked against the app’s code.</p></div>
+</div>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+<section id="what">
+<p class="eyebrow">The app</p>
+<h2>Tap the class, open the chapter, teach</h2>
+<div class="flow">
+<div class="step"><p>Class</p></div><svg class="xi" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#A3262F"/></svg>
+<div class="step"><p>Shift</p></div><svg class="xi" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#A3262F"/></svg>
+<div class="step"><p>Group</p></div><svg class="xi" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#A3262F"/></svg>
+<div class="step"><p>Section</p></div><svg class="xi" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#A3262F"/></svg>
+<div class="step"><p>Subject</p></div><svg class="xi" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#A3262F"/></svg>
+<div class="step"><p>Chapter</p></div><svg class="xi" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#A3262F"/></svg>
+<div class="step end"><p>Present</p></div>
+</div>
+<div class="cards">
+<div class="card rise" style="--i:0"><h3>Files kept exactly</h3><p class="txt">PowerPoint opens in PowerPoint and PDFs open in the app. Nothing is converted or redrawn.</p></div>
+<div class="card gold rise" style="--i:1"><h3>Ask AI &amp; Quiz</h3><p class="txt">Questions about the open slide, and chapter quizzes from an IOE/IOM question bank.</p></div>
+<div class="card ink rise" style="--i:2"><h3>Runs everywhere</h3><p class="txt">Hikvision boards and Android tablets, plus a Windows app for staff PCs. Works offline.</p></div>
+</div>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+<section id="principal" class="sand">
+<p class="eyebrow"></p>
+<h2>What changes in a lesson</h2>
+<table class="ba">
+<tr><th style="width:24%">Moment</th><th style="width:34%">Today</th><th style="width:42%">With Trinity Teaching</th></tr>
+<tr><td>Start of period</td><td>Find the pen drive, plug in, search folders</td><td>Pick class and chapter; the file is already on the board</td></tr>
+<tr><td>Showing slides</td><td>Converted files lose images and animations</td><td>The teacher’s own PowerPoint, byte for byte</td></tr>
+<tr><td>Practice</td><td>Questions chosen by hand</td><td>Quiz matched to the chapter and grade, toughest first</td></tr>
+<tr><td>Doubts in class</td><td>Wait for the next period</td><td>Ask AI about the slide on screen, answer in seconds</td></tr>
+<tr><td>End of period</td><td>Board left open on the last lesson</td><td>Returns to Home after 3 minutes idle</td></tr>
+</table>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+<section id="sec-intro" class="crimson statement">
+<p class="eyebrow">Security</p>
+<h2>Five layers of security, each checked in the code.</h2>
+<p class="lede">Classroom isolation · locked-down app · verified updates · guarded AI server · tested releases</p>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+<section id="arch">
+<p class="eyebrow">Security · The big picture</p>
+<h2>What runs where</h2>
+<div class="arch">
+<p class="note">Lesson files never leave the board. Only two things go over the network: slide text a teacher sends to Ask AI, and update downloads. No student names, marks or attendance are collected anywhere.</p>
+<div class="node cloud" style="left:0;top:0"><h3>Update channel</h3><p class="txt">GitHub Releases + SHA-256</p></div>
+<div class="node board" style="left:0;top:210px"><h3>Classroom app</h3><p class="txt">Android boards · Windows</p></div>
+<div class="node" style="left:0;top:420px"><h3>Room storage</h3><p class="txt">On the board, per section</p></div>
+<div class="node cloud" style="left:612px;top:210px"><h3>AI server</h3><p class="txt">Cloudflare Worker, HTTPS</p></div>
+<div class="node" style="left:612px;top:420px"><h3>Question bank</h3><p class="txt">Cloudflare D1 database</p></div>
+<div class="node" style="left:1224px;top:210px"><h3>AI models</h3><p class="txt">Gemini free · Workers AI</p></div>
+<svg class="xc" width="1664" height="560" aria-hidden="true"><defs><marker id="ah0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#A3262F"/></marker></defs><line x1="220" y1="140" x2="220" y2="210" stroke="#A3262F" stroke-width="3" marker-end="url(#ah0)"/></svg>
+<svg class="xc" width="1664" height="560" aria-hidden="true"><defs><marker id="ah1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#A3262F"/></marker></defs><line x1="220" y1="350" x2="220" y2="420" stroke="#A3262F" stroke-width="3" marker-end="url(#ah1)" marker-start="url(#ah1)"/></svg>
+<svg class="xc" width="1664" height="560" aria-hidden="true"><defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#A3262F"/></marker></defs><line x1="440" y1="280" x2="612" y2="280" stroke="#A3262F" stroke-width="3" marker-end="url(#ah2)" marker-start="url(#ah2)"/></svg>
+<svg class="xc" width="1664" height="560" aria-hidden="true"><defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#A3262F"/></marker></defs><line x1="1052" y1="280" x2="1224" y2="280" stroke="#A3262F" stroke-width="3" marker-end="url(#ah3)" marker-start="url(#ah3)"/></svg>
+<svg class="xc" width="1664" height="560" aria-hidden="true"><defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#A3262F"/></marker></defs><line x1="832" y1="350" x2="832" y2="420" stroke="#A3262F" stroke-width="3" marker-end="url(#ah4)" marker-start="url(#ah4)"/></svg>
+</div>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+<section id="isolation" class="sand">
+<p class="eyebrow">Security · Layer 1 of 5</p>
+<h2>Each classroom’s files stay in its room</h2>
+<div class="split">
+<div class="lead-col">
+<p class="big">A file uploaded in MA1 can’t be listed or opened from MB1 — not even by its direct link.</p>
+<p class="why">Why it matters: no accidental deletions across sections, and no early leaks of tests or notes to another section.</p>
+</div>
+<div class="controls">
+<div class="ctl"><h3>A separate database per room</h3><p class="txt">Each section has its own store; only the active room’s is opened. <span style="color:#A3262F">src/lib/library.js</span></p></div>
+<div class="ctl"><h3>No “share with all sections”</h3><p class="txt">No cross-room search or listing exists. Two rooms means two uploads.</p></div>
+<div class="ctl"><h3>Scoped by teacher and portion</h3><p class="txt">Inside a room, a file shows only for its class, portion and assigned teacher.</p></div>
+<div class="ctl"><h3>No student data</h3><p class="txt">No student names, marks or attendance are stored or sent.</p></div>
+</div>
+</div>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+<section id="app">
+<p class="eyebrow">Security · Layer 2 of 5</p>
+<h2>The app can’t be turned into a browser</h2>
+<div class="split">
+<div class="lead-col">
+<p class="big">The board shows Trinity Teaching and nothing else: no websites, no pop-ups, no file system.</p>
+<p class="why">Why it matters: a student at the board can’t browse the web, open other files or run programs through the app.</p>
+</div>
+<div class="controls">
+<div class="ctl"><h3>Windows app sandboxed</h3><p class="txt">Sandbox on, Node.js off, context isolation on. <span style="color:#A3262F">desktop/main.cjs</span></p></div>
+<div class="ctl"><h3>No outside pages or pop-ups</h3><p class="txt">Leaving the app’s own files is cancelled; new windows are denied.</p></div>
+<div class="ctl"><h3>Small, fixed bridge to the system</h3><p class="txt">Eight named functions only; no shell access. <span style="color:#A3262F">desktop/preload.cjs</span></p></div>
+<div class="ctl"><h3>File names checked</h3><p class="txt">Only letters, digits and . _ - are allowed, so “../” tricks fail.</p></div>
+<div class="ctl"><h3>Android sharing kept private</h3><p class="txt">Shared read-only via a private FileProvider; long-press menus off.</p></div>
+</div>
+</div>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+<section id="updates" class="sand">
+<p class="eyebrow">Security · Layer 3 of 5</p>
+<h2>Updates are checked, and undo themselves</h2>
+<div class="split">
+<div class="lead-col">
+<p class="big">An update that is damaged, altered or broken never reaches a lesson.</p>
+<p class="why">Why it matters: one bad update can’t stop every board in the college at once.</p>
+</div>
+<div class="controls">
+<div class="ctl"><h3>SHA-256 check on every download</h3><p class="txt">The file’s fingerprint must match the published one, or it is thrown away. <span style="color:#A3262F">desktop/updater.cjs · src/lib/updates.js</span></p></div>
+<div class="ctl"><h3>Installers only from our releases</h3><p class="txt">The Windows app installs only from the college’s own GitHub release address.</p></div>
+<div class="ctl"><h3>20-second safety net</h3><p class="txt">If a new version doesn’t start within 20 s, the app goes back to the last good one.</p></div>
+<div class="ctl"><h3>Bad versions are blocked</h3><p class="txt">A version that failed is remembered and never tried again on that board.</p></div>
+</div>
+</div>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+<section id="ai">
+<p class="eyebrow">Security · Layers 4 and 5 of 5</p>
+<h2>A guarded AI server, and tested releases</h2>
+<div class="split">
+<div class="lead-col">
+<p class="big">The AI key never touches a board, and every change is tested before it ships.</p>
+<p class="why">Why it matters: a lost or copied board gives away no paid key, and usage can’t run past the daily cap.</p>
+</div>
+<div class="controls">
+<div class="ctl"><h3>Key kept on the server</h3><p class="txt">The Gemini key is a Cloudflare secret; boards only hold a school access code.</p></div>
+<div class="ctl"><h3>Codes checked in constant time</h3><p class="txt">Access code and admin token use a timing-safe compare. <span style="color:#A3262F">server/src/index.js</span></p></div>
+<div class="ctl"><h3>Limits on use and input</h3><p class="txt">400 AI calls a day for the college; at most 120,000 characters per request.</p></div>
+<div class="ctl"><h3>Quiz answers double-checked</h3><p class="txt">If the AI disagrees with an answer key, that question is held for review.</p></div>
+<div class="ctl"><h3>CI on every change</h3><p class="txt">Each push runs the tests, checks the server and builds the app. <span style="color:#A3262F">.github/workflows</span></p></div>
+</div>
+</div>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+<section id="close" class="crimson statement">
+<p class="eyebrow">Thank you</p>
+<h2>Ready to teach. Ready to check.</h2>
+<p class="lede">Questions welcome — and the source code is open for review.</p>
+<div class="footer"><p>Trinity Teaching · Leadership &amp; Security Briefing</p><p class="pg"></p></div>
+
+</section>
+</div>
+<div id="ui"><button id="prev" aria-label="Previous slide">&#8592;</button><button id="count" aria-live="polite"></button><button id="next" aria-label="Next slide">&#8594;</button><button id="fs">Full screen</button></div>
+<div id="hint">Press F for full screen · arrows or click to move</div>
+<script>
+const S = [...document.querySelectorAll('#stage > section')];
+const stage = document.getElementById('stage');
+let i = Math.max(0, Math.min(S.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+function fit() {
+  const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stage.style.transform = 'scale(' + k + ') translate(-50%, -50%)';
+}
+function show(n) {
+  i = Math.max(0, Math.min(S.length - 1, n));
+  S.forEach((s, j) => s.classList.toggle('on', j === i));
+  document.getElementById('count').textContent = (i + 1) + ' / ' + S.length;
+  history.replaceState(null, '', '#' + (i + 1));
+}
+function full() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+addEventListener('resize', fit);
+addEventListener('hashchange', () => { const n = parseInt(location.hash.slice(1), 10); if (n && n - 1 !== i) show(n - 1); });
+addEventListener('keydown', (e) => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(S.length - 1);
+  else if (e.key === 'f' || e.key === 'F') full();
+});
+stage.addEventListener('click', (e) => show(e.clientX < innerWidth / 3 ? i - 1 : i + 1));
+let tx = null;
+addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener('touchend', (e) => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 40) show(i + (d < 0 ? 1 : -1)); tx = null; });
+document.getElementById('prev').onclick = () => show(i - 1);
+document.getElementById('next').onclick = () => show(i + 1);
+document.getElementById('fs').onclick = full;
+document.addEventListener('fullscreenchange', () => { document.getElementById('fs').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+setTimeout(() => { document.getElementById('hint').style.opacity = 0; }, 4000);
+fit(); show(i);
+</script>
+</body></html>
